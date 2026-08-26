@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ListingType {
+  OFFERING
+  WANTED
+}
+
+enum ListingStatus {
+  OPEN
+  CLOSED
+}
+
+model Listing {
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String
+  type        ListingType
+  status      ListingStatus @default(OPEN)
+  authorName  String
+  contact     String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  skills      ListingSkill[]
+  responses   Response[]
+
+  @@index([type, status, createdAt])
+}
+
+model Skill {
+  id        Int            @id @default(autoincrement())
+  name      String         @unique
+  createdAt DateTime       @default(now())
+
+  listings  ListingSkill[]
+}
+
+model ListingSkill {
+  listingId Int
+  skillId   Int
+
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, skillId])
+  @@index([skillId])
+}
+
+model Response {
+  id        Int      @id @default(autoincrement())
+  listingId Int
+  name      String
+  message   String
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
+}
